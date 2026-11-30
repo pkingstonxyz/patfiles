@@ -26,6 +26,16 @@
              :config
              (load-theme 'gruvbox-dark-medium t))
 
+;; Accelerated Smooth scroll
+(use-package ultra-scroll
+  :ensure t
+  :vc (:url "https://github.com/jdtsmith/ultra-scroll") ; if desired (emacs>=v30)
+  :init
+  (setq scroll-conservatively 3 ; or whatever value you prefer, since v0.4
+        scroll-margin 0)        ; important: scroll-margin>0 not yet supported
+  :config
+  (ultra-scroll-mode 1))
+
 ;;;;;;;;;;;;;;;;;;
 ;; Editor behavior
 ;;;;;;;;;;;;;;;;;;
@@ -38,6 +48,7 @@
   :config
   (defun meow-setup ()
      (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)
+	 (setq meow-use-clipboard t)
      (meow-motion-overwrite-define-key
       '("j" . meow-next)
       '("k" . meow-prev)
@@ -240,7 +251,9 @@
 
 ;; Terminal
 (use-package eat
-  :ensure t)
+  :ensure t
+  :hook ((eshell-load . eat-eshell-mode)
+         (eshell-load . eat-eshell-visual-command-mode)))
 
 ;; Project settings
 (use-package project
@@ -295,9 +308,14 @@
 (use-package paredit
   :ensure t)
 (use-package parinfer-rust-mode
+  :hook (clojure-mode
+         clojurescript-mode)
   :ensure t)
 (use-package cider
   :ensure t)
+
+;; Auto close double quotes "
+(electric-pair-mode 1)
 
 ;; Ligatures
 (use-package ligature
@@ -325,6 +343,44 @@
   ;; per mode with `ligature-mode'.
   (global-ligature-mode t))
 
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; AI stuff (mostly gptel)
+;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(use-package gptel
+  :ensure t
+  :config
+  (gptel-make-ollama "Ollama"
+    :host "localhost:11434"
+    :stream t
+    :models '(qwen3.5-9b-128k:latest
+              inkling-128k:latest))
+  (setq
+   gptel-model 'Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp
+   gptel-backend
+   (gptel-make-openai "llama-cpp"
+     :host "127.0.0.1:9931"
+     :protocol "http"
+     :endpoint "/v1/chat/completions"
+     :stream t
+     :key nil
+     :models '(Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp))
+   gptel-default-mode 'org-mode))
+
+;(use-package gptel
+;  :ensure t
+;  :config
+;  (setq
+;   gptel-model 'qwen3.5-9b-128k:latest
+;   gptel-backend
+;   (gptel-make-ollama "Ollama"
+;     :host "localhost:11434"               ;Where it's running
+;     :stream t                             ;Stream responses
+;     :models '(qwen3.5-9b-128k:latest      ;List of models
+;               inkling-128k:latest))
+;   gptel-default-mode 'org-mode))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Auto-generated, don't touch
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -339,12 +395,13 @@
 	 default))
  '(menu-bar-mode nil)
  '(package-selected-packages
-   '(cider consult dape diff-hl eat envrc gnu-elpa-keyring-update
-		   gruvbox-theme ligature magit magit-gh magit-ght meow
-		   meow-tree-sitter orderless paredit transient-cycles
-		   treesit-auto vertico yaml-mode))
+   '(cider consult consult-gh dape diff-hl eat envrc gnu-elpa-keyring-update
+		   gptel gruvbox-theme ligature magit magit-gh magit-ght meow
+		   meow-tree-sitter orderless paredit parinfer-rust-mode transient-cycles
+		   treesit-auto ultra-scroll vertico yaml-mode))
  '(package-vc-selected-packages
-   '((ligature :url "https://github.com/mickeynp/ligature.el")))
+   '((ultra-scroll :url "https://github.com/jdtsmith/ultra-scroll")
+	 (ligature :url "https://github.com/mickeynp/ligature.el")))
  '(scroll-bar-mode nil)
  '(tool-bar-mode nil)
  '(vc-follow-symlinks nil))

@@ -1,0 +1,79 @@
+/* Gruvbox Dark Palette */
+@define-color bg0 #282828;
+@define-color bg1 #3c3836;
+@define-color bg2 #504945;
+@define-color fg0 #fbf1c7;
+@define-color fg1 #ebdbb2;
+@define-color gray #928374;
+@define-color red #cc241d;
+@define-color green #98971a;
+@define-color yellow #d79921;
+@define-color blue #458588;
+@define-color aqua #689d6a;
+
+* {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 14px;
+}
+
+window {
+    background-color: rgba(40, 40, 40, 0.90);
+    border: 2px solid @blue;
+    border-radius: 12px;
+}
+
+#input {
+    margin: 12px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: @bg1;
+    color: @fg0;
+}
+
+#input:focus {
+    border: 1px solid @aqua;
+    box-shadow: none;
+}
+
+#inner-box {
+    margin: 0px 12px 12px 12px;
+    background-color: transparent;
+}
+
+#outer-box {
+    margin: 0px;
+    background-color: transparent;
+}
+
+#scroll {
+    margin: 0px;
+    border: none;
+}
+
+#text {
+    margin: 4px;
+    color: @fg1;
+}
+
+#entry {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: transparent;
+}
+
+#entry:selected {
+    background-color: @bg2;
+    border: none;
+}
+
+#entry:selected #text {
+    color: @yellow;
+    font-weight: bold;
+}
+
+/* Icons styling */
+#img {
+    margin-right: 10px;
+    background-color: transparent;
+}

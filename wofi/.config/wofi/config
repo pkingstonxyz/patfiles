@@ -1,0 +1,8 @@
+mode=drun
+width=600
+height=400
+always_select=true
+normal_window=false
+layer=top
+term=kitty
+allow_images=true

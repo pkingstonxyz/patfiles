@@ -1,38 +1,91 @@
 {
 	"layer": "top",
+	"height": 30, // Waybar height (to be removed for auto height)
+	"spacing": 4, // Gaps between modules (4px)
 	"modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
 	"modules-center": ["custom/analog_clock"],
-	"modules-right": ["wireplumber", "network", "battery", "tray"],
-	"sway/window": {
-		"display": false
-	},
-	"sway/window": {
-		"max-length": 50
-	},
-	"battery": {
-		"format": "{capacity}%"
-	},
-	"custom/analog_clock": {
-		"exec": "dash $XDG_CONFIG_HOME/waybar/scripts/analog_clock.sh",
-		"interval": 1,
-		"return-type": "json"
-	},
-	"wireplumber": {
-		"format": "{icon} {volume}%",
-		"format-muted": "󰝟 Muted",
-		"format-icons": ["󰕿", "󰖀", "󰕾"],
-		"on-click": "pavucontrol", // Opens audio mixer control
-		"on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", // Toggle mute on right click
-	},
+	"modules-right": [
+		"idle_inhibitor",
+		"pulseaudio",
+		"network",
+		"power-profiles-daemon",
+		"cpu",
+		"memory",
+		"tray"],
 
-	"network": {
-		"format-wifi": " ({signalStrength}%)",
-		"format-ethernet": "󰈀 ",
-		"format-disconnected": "⚠",
-		"on-click": "nm-connection-editor" 
-	},
-	"tray": {
-		"icon-size": 21,
-		"spacing": 10
-	}
+		"sway/mode": {
+			"format": "<span style=\"italic\">{}</span>"
+		},
+		"sway/window": {
+			"display": false
+		},
+		"sway/window": {
+			"max-length": 50
+		},
+		"battery": {
+			"format": "{capacity}%"
+		},
+
+		"cpu": {
+			"format": "{usage}% "
+		},
+
+		"memory": {
+			"format": "{}% "
+		},
+		"idle_inhibitor": {
+			"format": "{icon}",
+			"format-icons": {
+				"activated": "",
+				"deactivated": ""
+			}
+		},
+
+		"power-profiles-daemon": {
+			"format": "{icon}",
+			"tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+			"tooltip": true,
+			"format-icons": {
+				"default": "",
+				"performance": "",
+				"balanced": "",
+				"power-saver": ""
+			}
+		},
+		"custom/analog_clock": {
+			"exec": "sh $HOME/.config/waybar/scripts/analog_clock.sh",
+			"interval": 1,
+			"return-type": "json"
+		},
+		"network": {
+			"on-click": "nm-connection-editor",
+			"format-wifi": "{essid} ({signalStrength}%) ",
+			"format-ethernet": "{ipaddr}/{cidr} ",
+			"tooltip-format": "{ifname} via {gwaddr} ",
+			"format-linked": "{ifname} (No IP) ",
+			"format-disconnected": "Disconnected ⚠",
+			"format-alt": "{ifname}: {ipaddr}/{cidr}"
+		},
+		"tray": {
+			"icon-size": 21,
+			"spacing": 10
+		},
+		"pulseaudio": {
+			"format": "{volume}% {icon} {format_source}",
+			"format-bluetooth": "{volume}% {icon} {format_source}",
+			"format-bluetooth-muted": " {icon} {format_source}",
+			"format-muted": " {format_source}",
+			"format-source": "{volume}% ",
+			"format-source-muted": "",
+			"format-icons": {
+				"headphone": "",
+				"hands-free": "",
+				"headset": "",
+				"phone": "",
+				"portable": "",
+				"car": "",
+				"default": ["", "", ""]
+			},
+			"on-click": "pavucontrol"
+		}
 }

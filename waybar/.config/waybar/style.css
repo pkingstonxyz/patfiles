@@ -12,8 +12,8 @@ window#waybar {
 #custom-analog_clock {
 	font-family: "SimpleAnalogClockFont";
 	font-weight: bold;
-	font-size: 24px;
-	padding: 0px 5px 0px 5px;
+	font-size: 32px;
+	padding: 6px 6px 6px 5px;
 	margin: 5px;
 	border-radius: 100%;
 	background-color: @tn-brass;
@@ -24,12 +24,12 @@ window#waybar {
 	margin: 0px 10px 0px 10px;
 }
 
-#window, #workspaces, #mode, #battery, #wireplumber, #network, #tray {
+#window, #workspaces, #mode, #battery, #idle_inhibitor, #pulseaudio, #network, #power-profiles-daemon, #cpu, #memory, #tray {
 	border-radius: 3px;
 	margin: 5px 5px;
 	background-color: @tn-brass;
 	color: @tn-dark;
-	padding: 0.5px 5.5px 0px 5px;
+	padding: 0.5px 13px 0px 5px;
 }
 window#waybar.empty #window {
     background-color: transparent;
