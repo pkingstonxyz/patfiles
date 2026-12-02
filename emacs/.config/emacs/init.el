@@ -259,16 +259,16 @@
 (use-package project
   :ensure nil  ; Built into Emacs, no need to download from MELPA
   :bind (:map project-prefix-map
-              ("t" . eat-project)
+              ("t" . project-eshell)
               ("m" . magit-project-status))
   :config
-  ;; 1. Remove Eshell ('project-eshell) from the C-x p p dispatch menu
+  ;; Replace "e" binding for Eshell with "t"
   (setq project-switch-commands
         (assq-delete-all 'project-eshell project-switch-commands))
 
   ;; 2. Add Eat and Magit to the dispatch menu
   ;; Format is: (COMMAND "Label" "Key")
-  (add-to-list 'project-switch-commands '(eat-project "Eat" "t"))
+  (add-to-list 'project-switch-commands '(eat-project "Eshell" "t"))
   (add-to-list 'project-switch-commands '(magit-project-status "Magit" "m")))
 
 ;; Language servers
@@ -348,26 +348,115 @@
 ;; AI stuff (mostly gptel)
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(use-package gptel
-  :ensure t
-  :config
-  (gptel-make-ollama "Ollama"
-    :host "localhost:11434"
-    :stream t
-    :models '(qwen3.5-9b-128k:latest
-              inkling-128k:latest))
-  (setq
-   gptel-model 'Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp
-   gptel-backend
-   (gptel-make-openai "llama-cpp"
-     :host "127.0.0.1:9931"
-     :protocol "http"
-     :endpoint "/v1/chat/completions"
-     :stream t
-     :key nil
-     :models '(Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp))
-   gptel-default-mode 'org-mode))
+  (use-package gptel
+    :ensure t
+    :config
+    (setq gptel-default-mode 'org-mode)
+    (pcase (system-name)
+      ("sol"
+       ;; block default OpenAI backend from appearing on sol
+       (setq gptel--known-backends nil)
+       (gptel-make-ollama "Ollama"
+         :host "localhost:11434"
+         :stream t
+         :models '(qwen3.5-9b-128k:latest
+                   inkling-128k:latest))
+       (setq gptel-model 'Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp
+             gptel-backend
+             (gptel-make-openai "llama-cpp"
+               :host "127.0.0.1:9931"
+               :protocol "http"
+               :endpoint "/v1/chat/completions"
+               :stream t
+               :key nil
+               :models '(Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp))))
 
+      ((pred (string-prefix-p "pkingsto-thinkpadp1gen7"))
+       ;; Everything routes through the EnMaaS gateway. One auth-source line
+       ;; serves all three backends since they share a host:
+       ;;   machine api.enmaas.devshift.net login apikey password <key>
+       (setq gptel--known-backends nil)
+
+       ;; Hosted open-weight models. Free, exempt from the frontier budget.
+       ;; Pinned locally because /v1/models is advisory and may omit them.
+       (gptel-make-openai "EnMaaS-Hosted"
+         :host "api.enmaas.devshift.net"
+         :endpoint "/v1/chat/completions"      ; OpenAI dialect, Bearer auth
+         :key #'gptel-api-key-from-auth-source
+         :stream t
+         :models
+         '((rits/zai-org/glm-5-3
+            :description "GLM 5.3 — text-only, good default for engineering work"
+            :capabilities (tool-use json)
+            :context-window 1048576)
+           (rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+            :description "DeepSeek V4.1 Flash — reasoning, vision"
+            :capabilities (media tool-use json reasoning)
+            :mime-types ("image/jpeg" "image/png" "image/webp" "image/gif")
+            :context-window 1048576
+            :request-params (:max_tokens 131072))
+           (rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4
+            :description "Muse Spark Open — reasoning, vision, tool calling"
+            :capabilities (media tool-use json reasoning)
+            :mime-types ("image/jpeg" "image/png" "image/webp" "image/gif")
+            :context-window 1048576
+            :request-params (:max_tokens 131072))))
+
+       ;; OpenAI catalog. Confirm IDs against /v1/models before trusting them.
+       (gptel-make-openai "EnMaaS-OpenAI"
+         :host "api.enmaas.devshift.net"
+         :endpoint "/v1/chat/completions"
+         :key #'gptel-api-key-from-auth-source
+         :stream t
+         :models '(gpt-5.1 gpt-5.1-mini))
+
+       ;; Anthropic catalog. gptel-make-anthropic already sends x-api-key plus
+       ;; anthropic-version: 2023-06-01, which is exactly what /v1/messages wants.
+       (setq gptel-model 'claude-sonnet-5-5
+             gptel-backend
+             (gptel-make-anthropic "EnMaaS-Claude"
+               :host "api.enmaas.devshift.net"
+               :endpoint "/v1/messages"
+               :key #'gptel-api-key-from-auth-source
+               :stream t
+               :models '(claude-opus-5-5
+                         claude-sonnet-5-5
+                         claude-haiku-5-5)))
+
+       ;; Reasoning models emit thinking blocks; fold them into a drawer.
+       (setq gptel-include-reasoning 'ignore))))
+;
+;(use-package gptel
+;  :ensure t
+;  :config
+;  (setq gptel-default-mode 'org-mode)
+;  (pcase (system-name)
+;	("sol"
+;	 ;; block default OpenAI backend from appearing on sol
+;	 (setq gptel--known-backends nil)
+;     (gptel-make-ollama "Ollama"
+;       :host "localhost:11434"
+;       :stream t
+;       :models '(qwen3.5-9b-128k:latest
+;                 inkling-128k:latest))
+;	 (setq gptel-model 'Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp
+;           gptel-backend
+;           (gptel-make-openai "llama-cpp"
+;             :host "127.0.0.1:9931"
+;             :protocol "http"
+;             :endpoint "/v1/chat/completions"
+;             :stream t
+;             :key nil
+;             :models '(Ternary-Bonsai-2.5-27B-Uncensored-Q2_0-mtp))))
+;	((pred (string-prefix-p "pkingsto-thinkpadp1gen7"))
+;	 ;; Do nothing by default because I'm using openAI
+;	 (setq gptell--known-backends nil
+;		   gptel-model 'gemini-2.5-pro
+;		   gptel-backend
+;		   (gptel-make-gemini "Gemini"
+;			 :key #'gptel-api-key-from-auth-source
+;			 :stream t)))))
+;
 ;(use-package gptel
 ;  :ensure t
 ;  :config
@@ -395,10 +484,11 @@
 	 default))
  '(menu-bar-mode nil)
  '(package-selected-packages
-   '(cider consult consult-gh dape diff-hl eat envrc gnu-elpa-keyring-update
-		   gptel gruvbox-theme ligature magit magit-gh magit-ght meow
-		   meow-tree-sitter orderless paredit parinfer-rust-mode transient-cycles
-		   treesit-auto ultra-scroll vertico yaml-mode))
+   '(cider consult dape diff-hl eat envrc gnu-elpa-keyring-update gptel
+		   gruvbox-theme ligature magit magit-gh
+		   magit-ght meow meow-tree-sitter orderless paredit
+		   transient-cycles treesit-auto ultra-scroll vertico
+		   yaml-mode))
  '(package-vc-selected-packages
    '((ultra-scroll :url "https://github.com/jdtsmith/ultra-scroll")
 	 (ligature :url "https://github.com/mickeynp/ligature.el")))
